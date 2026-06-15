@@ -126,3 +126,9 @@ Las pruebas se enfocan en evaluar el comportamiento del endpoint `/register` baj
 ![09_resultados_perf_results_p99](https://raw.githubusercontent.com/milo1409/TYVS-Proyecto_Pruebas_carga_y_rendimiento/master/evidencias/09_resultados_perf_results_p99.png)
 
 ![09_resultados_perf_results](https://raw.githubusercontent.com/milo1409/TYVS-Proyecto_Pruebas_carga_y_rendimiento/master/evidencias/09_resultados_perf_results.png)
+
+![10_github_actions_workflow_created](https://raw.githubusercontent.com/milo1409/TYVS-Proyecto_Pruebas_carga_y_rendimiento/master/evidencias/10_github_actions_workflow_created.png)
+
+![11_github_actions_push_execution](https://raw.githubusercontent.com/milo1409/TYVS-Proyecto_Pruebas_carga_y_rendimiento/master/evidencias/11_github_actions_push_execution.png)
+
+![12_jmeter_test_plan](https://raw.githubusercontent.com/milo1409/TYVS-Proyecto_Pruebas_carga_y_rendimiento/master/evidencias/12_jmeter_test_plan.png)
