@@ -12,7 +12,7 @@ Los escenarios de rendimiento se diseñaron de forma progresiva para observar el
 | Load       | Evaluar carga esperada                | Incremento progresivo hasta 20 VUs |
 | Stress     | Evaluar degradación bajo alta carga   | Incremento progresivo hasta 80 VUs |
 | Spike      | Evaluar respuesta ante pico repentino | Pico rápido hasta 100 VUs          |
-| Soak       | Evaluar estabilidad sostenida         | 10 VUs durante 3 minutos           |
+| Soak       | Evaluar estabilidad sostenida         | 10 VUs durante 10 minutos           |
 | Regression | Comparar ejecución controlada         | 10 VUs durante 1 minuto            |
 
 ## Baseline Test
