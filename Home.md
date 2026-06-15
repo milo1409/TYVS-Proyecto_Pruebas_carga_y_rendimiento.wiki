@@ -104,3 +104,5 @@ Las pruebas se enfocan en evaluar el comportamiento del endpoint `/register` baj
 * `evidencias/09_resultados_perf_results.png`
 
 ---
+
+![01_1_servicio_ejecucion](https://raw.githubusercontent.com/milo1409/TYVS-Proyecto_Pruebas_carga_y_rendimiento/main/evidencias/01_1_servicio_ejecucion.png)
