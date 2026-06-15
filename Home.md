@@ -91,6 +91,7 @@ Las pruebas se enfocan en evaluar el comportamiento del endpoint `/register` baj
 
 ## Evidencias asociadas
 
+* `evidencias/01_1_servicio_ejecucion.png`
 * `evidencias/01_servicio_ejecucion.png`
 * `evidencias/02_curl_endpoint_register.png`
 * `evidencias/03_k6_baseline.png`
