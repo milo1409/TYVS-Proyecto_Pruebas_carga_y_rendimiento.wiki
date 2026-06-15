@@ -4,7 +4,7 @@
 
 Esta página documenta una ejecución adicional de pruebas de rendimiento usando Apache JMeter como herramienta complementaria a k6.
 
-La evaluación oficial del proyecto se realizó principalmente con k6. Sin embargo, se incluye un plan de pruebas en JMeter para ampliar la evidencia técnica y comparar el comportamiento del endpoint `/register` usando otra herramienta de pruebas de carga.
+La evaluación oficial del proyecto se realizó principalmente con k6. Sin embargo, se incluye una ejecución adicional en JMeter para ampliar la evidencia técnica y comparar el comportamiento del endpoint `/register` usando otra herramienta de pruebas de carga.
 
 ## Servicio evaluado
 
@@ -20,18 +20,6 @@ URL local:
 http://localhost:8080/register
 ```
 
-Cuerpo de la petición:
-
-```json
-{
-  "name": "JMeter User",
-  "id": 12345678,
-  "age": 30,
-  "gender": "MALE",
-  "alive": true
-}
-```
-
 ## Archivo JMeter
 
 El plan de pruebas se encuentra en:
@@ -40,142 +28,95 @@ El plan de pruebas se encuentra en:
 perf/jmeter/register_performance_jmeter.jmx
 ```
 
-Este archivo contiene escenarios equivalentes a los utilizados en k6:
+El plan ejecuta solicitudes HTTP tipo `POST` contra el endpoint `/register`, enviando datos en formato JSON y validando la respuesta del servicio.
 
-| Escenario       | Configuración                    |
-| --------------- | -------------------------------- |
-| Baseline Test   | 1 usuario durante 30 segundos    |
-| Load Test       | 20 usuarios durante 120 segundos |
-| Stress Test     | 80 usuarios durante 150 segundos |
-| Spike Test      | 100 usuarios durante 60 segundos |
-| Soak Test       | 10 usuarios durante 180 segundos |
-| Regression Test | 10 usuarios durante 60 segundos  |
+## Ejecución
 
-## Componentes del plan JMeter
+La prueba fue ejecutada desde Apache JMeter contra el servicio Spring Boot levantado localmente en el puerto `8080`.
 
-El archivo `.jmx` incluye los siguientes elementos:
-
-| Componente             | Descripción                                                     |
-| ---------------------- | --------------------------------------------------------------- |
-| Test Plan              | Contiene la configuración general de la prueba                  |
-| User Defined Variables | Define `PROTOCOL`, `SERVER` y `PORT`                            |
-| HTTP Request Defaults  | Configura el host `localhost`, puerto `8080` y protocolo `http` |
-| HTTP Header Manager    | Agrega `Content-Type: application/json`                         |
-| Thread Groups          | Define los escenarios de carga                                  |
-| HTTP Request           | Ejecuta `POST /register`                                        |
-| Response Assertion     | Valida código HTTP `200`                                        |
-| Response Assertion     | Valida que la respuesta contenga `VALID`                        |
-| Summary Report         | Muestra resumen de resultados                                   |
-| Aggregate Report       | Muestra métricas agregadas                                      |
-
-## Variables usadas
-
-| Variable   | Valor       |
-| ---------- | ----------- |
-| `PROTOCOL` | `http`      |
-| `SERVER`   | `localhost` |
-| `PORT`     | `8080`      |
-
-Estas variables permiten modificar fácilmente el destino de la prueba sin cambiar cada petición HTTP.
-
-## Generación de identificadores
-
-El archivo JMeter genera identificadores aleatorios para evitar duplicados en el endpoint `/register`.
-
-El campo `id` usa un valor aleatorio dentro de un rango compatible con el backend:
-
-```text
-${__Random(10000000,199999999,)}
-```
-
-Esto reduce el riesgo de respuestas `DUPLICATED` durante la ejecución.
-
-## Ejecución desde interfaz gráfica
-
-Para ejecutar desde la interfaz de JMeter:
-
-1. Abrir Apache JMeter.
-2. Seleccionar `File > Open`.
-3. Abrir el archivo:
-
-```text
-perf/jmeter/register_performance_jmeter.jmx
-```
-
-4. Verificar que el servicio Spring Boot esté ejecutándose en:
-
-```text
-http://localhost:8080
-```
-
-5. Ejecutar el plan con el botón verde de inicio.
-6. Revisar los resultados en `Summary Report` y `Aggregate Report`.
-
-## Ejecución desde consola
-
-También se puede ejecutar en modo no gráfico.
-
-Desde la raíz del repositorio:
+También puede ejecutarse desde consola con el siguiente comando:
 
 ```powershell
 jmeter -n -t perf/jmeter/register_performance_jmeter.jmx -l perf/results/jmeter-register-results.jtl -e -o perf/results/jmeter-report
 ```
 
-Parámetros usados:
+## Resultados obtenidos
 
-| Parámetro | Descripción                             |
-| --------- | --------------------------------------- |
-| `-n`      | Ejecuta JMeter en modo no gráfico       |
-| `-t`      | Indica el archivo `.jmx`                |
-| `-l`      | Guarda los resultados en formato `.jtl` |
-| `-e`      | Genera reporte HTML                     |
-| `-o`      | Define la carpeta de salida del reporte |
-
-## Resultados esperados
-
-Después de ejecutar JMeter, se esperan los siguientes archivos o carpetas:
+Los resultados fueron exportados desde JMeter en los archivos:
 
 ```text
-perf/results/jmeter-register-results.jtl
-perf/results/jmeter-report/
+perf/results/aggregate.csv
+perf/results/summary.csv
 ```
 
-El archivo `.jtl` contiene los resultados crudos de la ejecución. La carpeta `jmeter-report` contiene un reporte HTML con gráficas y métricas agregadas.
+## Resultado Aggregate Report
 
-## Métricas analizadas en JMeter
+| Métrica         |          Valor |
+| --------------- | -------------: |
+| Label           | POST /register |
+| Samples         |        744.349 |
+| Average         |          27 ms |
+| Median          |          27 ms |
+| 90% Line        |          53 ms |
+| 95% Line        |          55 ms |
+| 99% Line        |          58 ms |
+| Min             |           0 ms |
+| Max             |         126 ms |
+| Error %         |        1,043 % |
+| Throughput      | 4.138,86 req/s |
+| Received KB/sec |         690,87 |
+| Sent KB/sec     |       1.024,97 |
 
-Las métricas principales a revisar son:
+## Resultado Summary Report
 
-| Métrica         | Descripción                            |
-| --------------- | -------------------------------------- |
-| Samples         | Número total de solicitudes ejecutadas |
-| Average         | Latencia promedio                      |
-| Min             | Tiempo mínimo                          |
-| Max             | Tiempo máximo                          |
-| Std. Dev.       | Desviación estándar                    |
-| Error %         | Porcentaje de errores                  |
-| Throughput      | Solicitudes por segundo                |
-| Received KB/sec | Volumen recibido por segundo           |
-| Sent KB/sec     | Volumen enviado por segundo            |
+| Métrica         |          Valor |
+| --------------- | -------------: |
+| Samples         |        744.349 |
+| Average         |          27 ms |
+| Min             |           0 ms |
+| Max             |         126 ms |
+| Std. Dev.       |          16,95 |
+| Error %         |        1,043 % |
+| Throughput      | 4.138,86 req/s |
+| Received KB/sec |         690,87 |
+| Sent KB/sec     |       1.024,97 |
+| Avg. Bytes      |          170,9 |
 
-## Relación con los SLO del proyecto
+## Comparación con los SLO definidos
 
-Los SLO principales del proyecto son:
+| SLO        | Valor esperado | Resultado JMeter | Cumple      |
+| ---------- | -------------: | ---------------: | ----------- |
+| p95        |       < 300 ms |            55 ms | Sí          |
+| p99        |       < 800 ms |            58 ms | Sí          |
+| Error rate |          < 1 % |          1,043 % | No          |
+| Throughput |    Referencial |   4.138,86 req/s | Informativo |
 
-| SLO                               | Valor esperado |
-| --------------------------------- | -------------: |
-| p95                               |       < 300 ms |
-| p99                               |       < 800 ms |
-| Error rate                        |          < 1 % |
-| Validaciones funcionales fallidas |          < 1 % |
+## Análisis de resultados
 
-En JMeter se valida principalmente:
+La ejecución adicional con JMeter mostró un comportamiento positivo en términos de latencia. El percentil 95 fue de 55 ms y el percentil 99 fue de 58 ms, valores ampliamente inferiores a los SLO definidos para el proyecto.
 
-* Latencia promedio.
-* Throughput.
-* Porcentaje de errores.
-* Código HTTP 200.
-* Respuesta funcional `VALID`.
+El throughput fue de 4.138,86 solicitudes por segundo, lo cual indica que el endpoint logró procesar un volumen alto de solicitudes durante la prueba.
+
+Sin embargo, el porcentaje de error fue de 1,043 %. Este valor queda ligeramente por encima del SLO definido de error rate menor al 1 %. Aunque la diferencia es baja, técnicamente el escenario no cumple completamente el SLO de errores.
+
+## Interpretación técnica
+
+Los resultados indican que el endpoint `/register` tiene buenos tiempos de respuesta bajo la ejecución realizada con JMeter. La latencia promedio fue de 27 ms y el tiempo máximo observado fue de 126 ms.
+
+El principal punto de atención es el porcentaje de error. Al superar el umbral del 1 %, se debe revisar si los errores corresponden a:
+
+* Respuestas funcionales diferentes de `VALID`.
+* Registros duplicados.
+* Datos inválidos enviados durante la prueba.
+* Problemas de concurrencia.
+* Saturación puntual del servicio.
+* Configuración de assertions en JMeter.
+
+## Relación con k6
+
+La ejecución con JMeter complementa los resultados obtenidos con k6. Ambas herramientas permiten evaluar latencia, throughput y errores, aunque k6 fue la herramienta principal usada para validar los escenarios oficiales del proyecto.
+
+JMeter se incluye como evidencia adicional para demostrar que el endpoint también puede evaluarse mediante una herramienta tradicional de pruebas de carga.
 
 ## Evidencias sugeridas
 
@@ -190,6 +131,8 @@ evidencias/16_jmeter_html_report.png
 
 ## Conclusión
 
-La ejecución adicional con Apache JMeter complementa la evaluación realizada con k6. Aunque k6 fue la herramienta principal del proyecto, JMeter permite validar el mismo endpoint desde una herramienta ampliamente utilizada en pruebas de carga tradicionales.
+La ejecución adicional con Apache JMeter evidencia que el endpoint `/register` mantiene tiempos de respuesta bajos incluso con un volumen alto de solicitudes.
 
-Esta evidencia adicional fortalece el análisis del sistema, permite comparar métricas y demuestra que el endpoint `/register` puede ser evaluado con diferentes herramientas de rendimiento.
+El sistema cumple los SLO de latencia p95 y p99. Sin embargo, el error rate fue de 1,043 %, por lo cual se identifica una desviación menor frente al SLO definido de errores menores al 1 %.
+
+Esta prueba complementaria permite reforzar el análisis realizado con k6 y aporta una visión adicional del comportamiento del servicio bajo carga.
