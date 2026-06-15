@@ -151,9 +151,7 @@ Por lo tanto, el pipeline puede fallar si:
 Al ejecutar el pipeline en GitHub Actions se deben generar las siguientes evidencias:
 
 ```text
-evidencias/10_github_actions_workflow.png
-evidencias/11_github_actions_success.png
-evidencias/12_github_actions_artifact.png
+evidencias/10_github_actions_workflow_created.png
 ```
 
 ## Comandos para preparar el archivo localmente
