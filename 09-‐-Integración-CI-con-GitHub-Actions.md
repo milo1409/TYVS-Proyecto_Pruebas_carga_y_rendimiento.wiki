@@ -152,6 +152,7 @@ Al ejecutar el pipeline en GitHub Actions se deben generar las siguientes eviden
 
 ```text
 evidencias/10_github_actions_workflow_created.png
+evidencias/11_github_actions_push_execution.png
 ```
 
 ## Comandos para preparar el archivo localmente
