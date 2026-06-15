@@ -123,10 +123,7 @@ JMeter se incluye como evidencia adicional para demostrar que el endpoint tambi√
 Para la entrega se pueden guardar las siguientes capturas:
 
 ```text
-evidencias/13_jmeter_test_plan.png
-evidencias/14_jmeter_summary_report.png
-evidencias/15_jmeter_aggregate_report.png
-evidencias/16_jmeter_html_report.png
+evidencias/12_jmeter_test_plan.png
 ```
 
 ## Conclusi√≥n
