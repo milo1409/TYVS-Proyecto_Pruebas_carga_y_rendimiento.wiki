@@ -100,5 +100,7 @@ Las pruebas se enfocan en evaluar el comportamiento del endpoint `/register` baj
 * `evidencias/06_k6_spike.png`
 * `evidencias/07_k6_soak.png`
 * `evidencias/08_k6_regression.png`
+* `evidencias/09_resultados_perf_results_p99.png`
+* `evidencias/09_resultados_perf_results.png`
 
 ---
