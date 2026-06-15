@@ -35,135 +35,127 @@ En cada escenario se analizaron las siguientes métricas:
 | Checks            | Validaciones funcionales exitosas         |
 | Register failed   | Tasa de fallos funcionales personalizados |
 
-> Nota: los archivos de resumen generados por k6 incluyen `avg`, `min`, `med`, `max`, `p(90)` y `p(95)`. El valor exacto de `p99` no quedó exportado en los JSON actuales, aunque el threshold `p(99)<800` fue configurado en el script. Para futuras ejecuciones se recomienda agregar `p(99)` a `summaryTrendStats`.
+## Tabla general de resultados
 
-## Tabla de resultados
-
-| Escenario  | VUs máx. |  Requests | Latencia promedio |       p95 |          p99 |     Throughput | Error HTTP |  Checks | Register failed | Cumple SLO |
-| ---------- | -------: | --------: | ----------------: | --------: | -----------: | -------------: | ---------: | ------: | --------------: | ---------- |
-| Baseline   |        1 |    16.725 |           1,70 ms |   2,53 ms | No exportado |   557,46 req/s |        0 % |   100 % |             0 % | Sí         |
-| Load       |      200 | 3.394.826 |          42,18 ms |  52,79 ms | No exportado | 4.041,45 req/s |        0 % |   100 % |             0 % | Sí         |
-| Stress     |      600 | 2.277.100 |         115,59 ms | 167,60 ms | No exportado | 3.795,16 req/s |        0 % | 85,86 % |         28,28 % | No         |
-| Spike      |      300 |   965.664 |          33,99 ms |  71,72 ms | No exportado | 4.023,56 req/s |        0 % | 61,80 % |         76,39 % | No         |
-| Soak       |      100 | 2.442.916 |          24,31 ms |  26,56 ms | No exportado | 4.071,39 req/s |        0 % | 99,25 % |          1,51 % | No         |
-| Regression |       20 | 1.271.681 |           4,49 ms |   5,58 ms | No exportado | 4.238,89 req/s |        0 % |   100 % |             0 % | Sí         |
+| Escenario  | VUs máx. |  Requests | Latencia promedio |       p95 |       p99 |     Throughput | Error HTTP |   Checks | Register failed | Cumple SLO |
+| ---------- | -------: | --------: | ----------------: | --------: | --------: | -------------: | ---------: | -------: | --------------: | ---------- |
+| Baseline   |        1 |    17.809 |           1,62 ms |   2,20 ms |   2,90 ms |   593,61 req/s |        0 % |    100 % |             0 % | Sí         |
+| Load       |      200 | 1.609.853 |          89,17 ms | 246,86 ms | 270,78 ms | 1.916,49 req/s |   0,0019 % | 99,998 % |        0,0019 % | Sí         |
+| Stress     |      600 | 1.470.218 |         179,16 ms | 265,80 ms | 288,57 ms | 2.450,35 req/s |   0,0049 % |  85,31 % |         29,38 % | No         |
+| Spike      |      300 |   944.268 |          34,75 ms |  74,81 ms |  85,43 ms | 3.934,43 req/s |        0 % |    100 % |             0 % | Sí         |
+| Soak       |      100 | 2.430.539 |          24,44 ms |  26,57 ms |  30,27 ms | 4.050,77 req/s |        0 % |    100 % |             0 % | Sí         |
+| Regression |       20 | 1.259.194 |           4,48 ms |   5,55 ms |   6,35 ms | 4.197,26 req/s |   0,0041 % | 99,996 % |        0,0041 % | Sí         |
 
 ## Resultado Baseline Test
 
 El escenario Baseline se ejecutó con una carga mínima de 1 usuario virtual. El objetivo fue establecer una línea base del comportamiento del endpoint `/register`.
 
-Resultados principales:
-
 | Métrica           |        Valor |
 | ----------------- | -----------: |
-| Requests          |       16.725 |
-| Latencia promedio |      1,70 ms |
-| p95               |      2,53 ms |
-| Throughput        | 557,46 req/s |
+| Requests          |       17.809 |
+| Latencia promedio |      1,62 ms |
+| p95               |      2,20 ms |
+| p99               |      2,90 ms |
+| Throughput        | 593,61 req/s |
 | Error HTTP        |          0 % |
 | Checks            |        100 % |
 | Register failed   |          0 % |
 
-Interpretación:
+### Interpretación
 
-El escenario Baseline presentó un comportamiento estable. La latencia promedio fue baja y el percentil 95 estuvo muy por debajo del SLO definido de 300 ms. No se presentaron errores HTTP ni fallos funcionales.
+El escenario Baseline presentó un comportamiento estable. La latencia promedio fue muy baja y los percentiles p95 y p99 estuvieron ampliamente por debajo de los SLO definidos. No se presentaron errores HTTP ni fallos funcionales.
 
 ## Resultado Load Test
 
 El escenario Load evaluó el comportamiento del sistema bajo carga esperada y progresiva.
 
-Resultados principales:
-
 | Métrica           |          Valor |
 | ----------------- | -------------: |
-| Requests          |      3.394.826 |
-| Latencia promedio |       42,18 ms |
-| p95               |       52,79 ms |
-| Throughput        | 4.041,45 req/s |
-| Error HTTP        |            0 % |
-| Checks            |          100 % |
-| Register failed   |            0 % |
+| Requests          |      1.609.853 |
+| Latencia promedio |       89,17 ms |
+| p95               |      246,86 ms |
+| p99               |      270,78 ms |
+| Throughput        | 1.916,49 req/s |
+| Error HTTP        |       0,0019 % |
+| Checks            |       99,998 % |
+| Register failed   |       0,0019 % |
 
-Interpretación:
+### Interpretación
 
-El sistema mantuvo estabilidad bajo carga esperada. Aunque la latencia aumentó respecto al Baseline, los valores permanecieron dentro de los SLO definidos. El endpoint respondió correctamente y todas las validaciones funcionales fueron exitosas.
+El sistema mantuvo estabilidad bajo carga esperada. Aunque la latencia aumentó frente al Baseline, los valores de p95 y p99 permanecieron dentro de los SLO definidos. La tasa de errores fue inferior al 1 %, por lo cual el escenario cumple los criterios establecidos.
 
 ## Resultado Stress Test
 
 El escenario Stress evaluó el comportamiento del sistema bajo una carga superior a la esperada.
 
-Resultados principales:
-
 | Métrica           |          Valor |
 | ----------------- | -------------: |
-| Requests          |      2.277.100 |
-| Latencia promedio |      115,59 ms |
-| p95               |      167,60 ms |
-| Throughput        | 3.795,16 req/s |
-| Error HTTP        |            0 % |
-| Checks            |        85,86 % |
-| Register failed   |        28,28 % |
+| Requests          |      1.470.218 |
+| Latencia promedio |      179,16 ms |
+| p95               |      265,80 ms |
+| p99               |      288,57 ms |
+| Throughput        | 2.450,35 req/s |
+| Error HTTP        |       0,0049 % |
+| Checks            |        85,31 % |
+| Register failed   |        29,38 % |
 
-Interpretación:
+### Interpretación
 
-El sistema mantuvo respuestas HTTP exitosas, ya que el error rate HTTP fue 0 %. Sin embargo, el porcentaje de checks disminuyó y la métrica `register_failed` aumentó a 28,28 %. Esto indica que, aunque el endpoint seguía disponible, una parte importante de las respuestas no cumplió la validación funcional esperada.
+El escenario Stress mantuvo tiempos de respuesta dentro de los SLO de latencia. El p95 fue menor a 300 ms y el p99 fue menor a 800 ms. Sin embargo, el escenario no cumple el SLO funcional, ya que la métrica `register_failed` alcanzó 29,38 %. Esto indica que el endpoint se mantuvo disponible, pero una parte significativa de las respuestas no cumplió la validación funcional esperada.
 
 ## Resultado Spike Test
 
-El escenario Spike evaluó la respuesta del sistema ante un incremento repentino de usuarios virtuales.
-
-Resultados principales:
+El escenario Spike evaluó la respuesta del sistema ante un aumento repentino de usuarios virtuales.
 
 | Métrica           |          Valor |
 | ----------------- | -------------: |
-| Requests          |        965.664 |
-| Latencia promedio |       33,99 ms |
-| p95               |       71,72 ms |
-| Throughput        | 4.023,56 req/s |
+| Requests          |        944.268 |
+| Latencia promedio |       34,75 ms |
+| p95               |       74,81 ms |
+| p99               |       85,43 ms |
+| Throughput        | 3.934,43 req/s |
 | Error HTTP        |            0 % |
-| Checks            |        61,80 % |
-| Register failed   |        76,39 % |
+| Checks            |          100 % |
+| Register failed   |            0 % |
 
-Interpretación:
+### Interpretación
 
-El sistema respondió HTTP 200 durante el pico, pero el resultado funcional se degradó significativamente. El alto valor de `register_failed` indica que muchas respuestas no fueron `VALID`. Esto evidencia un problema asociado al manejo de datos únicos, concurrencia o reglas de duplicidad bajo picos de carga.
+El sistema respondió adecuadamente ante el pico de carga. Los tiempos de respuesta se mantuvieron dentro de los SLO definidos y no se presentaron errores HTTP ni fallos funcionales. Este resultado evidencia que el sistema pudo absorber el incremento repentino de usuarios sin degradación funcional.
 
 ## Resultado Soak Test
 
 El escenario Soak evaluó la estabilidad del sistema durante una ejecución sostenida.
 
-Resultados principales:
-
 | Métrica           |          Valor |
 | ----------------- | -------------: |
-| Requests          |      2.442.916 |
-| Latencia promedio |       24,31 ms |
-| p95               |       26,56 ms |
-| Throughput        | 4.071,39 req/s |
+| Requests          |      2.430.539 |
+| Latencia promedio |       24,44 ms |
+| p95               |       26,57 ms |
+| p99               |       30,27 ms |
+| Throughput        | 4.050,77 req/s |
 | Error HTTP        |            0 % |
-| Checks            |        99,25 % |
-| Register failed   |         1,51 % |
+| Checks            |          100 % |
+| Register failed   |            0 % |
 
-Interpretación:
+### Interpretación
 
-El sistema mantuvo tiempos de respuesta bajos y una tasa de error HTTP de 0 %. Sin embargo, el valor de `register_failed` fue 1,51 %, superando el SLO definido de menos del 1 %. Esto indica que el sistema fue estable técnicamente, pero presentó fallos funcionales durante la carga sostenida.
+El sistema mantuvo estabilidad durante carga sostenida. La latencia promedio, p95 y p99 estuvieron dentro de los SLO definidos. No se observaron errores HTTP ni fallos funcionales, lo cual indica un comportamiento estable durante la ejecución prolongada.
 
 ## Resultado Regression Test
 
 El escenario Regression se ejecutó como una prueba controlada para comparar el comportamiento del sistema frente a futuras versiones.
 
-Resultados principales:
-
 | Métrica           |          Valor |
 | ----------------- | -------------: |
-| Requests          |      1.271.681 |
-| Latencia promedio |        4,49 ms |
-| p95               |        5,58 ms |
-| Throughput        | 4.238,89 req/s |
-| Error HTTP        |            0 % |
-| Checks            |          100 % |
-| Register failed   |            0 % |
+| Requests          |      1.259.194 |
+| Latencia promedio |        4,48 ms |
+| p95               |        5,55 ms |
+| p99               |        6,35 ms |
+| Throughput        | 4.197,26 req/s |
+| Error HTTP        |       0,0041 % |
+| Checks            |       99,996 % |
+| Register failed   |       0,0041 % |
 
-Interpretación:
+### Interpretación
 
-El escenario de regresión presentó resultados positivos. La latencia fue baja, el throughput fue alto y no se observaron errores HTTP ni fallos funcionales. Este resultado puede usarse como referencia para comparar futuras ejecuciones después de cambios en el sistema.
+El escenario de regresión presentó resultados positivos. La latencia fue baja, el throughput fue alto y la tasa de error se mantuvo por debajo del 1 %. Este escenario puede usarse como referencia para comparar futuras ejecuciones después de cambios en el sistema.
