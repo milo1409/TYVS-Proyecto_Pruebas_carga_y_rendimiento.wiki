@@ -105,4 +105,24 @@ Las pruebas se enfocan en evaluar el comportamiento del endpoint `/register` baj
 
 ---
 
-![01_1_servicio_ejecucion](https://github.com/milo1409/TYVS-Proyecto_Pruebas_carga_y_rendimiento/blob/master/evidencias/01_1_servicio_ejecucion.png)
+![01_1_servicio_ejecucion](https://raw.githubusercontent.com/milo1409/TYVS-Proyecto_Pruebas_carga_y_rendimiento/master/evidencias/01_1_servicio_ejecucion.png)
+
+![01_servicio_ejecucion](https://raw.githubusercontent.com/milo1409/TYVS-Proyecto_Pruebas_carga_y_rendimiento/master/evidencias/01_servicio_ejecucion.png)
+
+![02_curl_endpoint_register](https://raw.githubusercontent.com/milo1409/TYVS-Proyecto_Pruebas_carga_y_rendimiento/master/evidencias/02_curl_endpoint_register.png)
+
+![03_k6_baseline](https://raw.githubusercontent.com/milo1409/TYVS-Proyecto_Pruebas_carga_y_rendimiento/master/evidencias/03_k6_baseline.png)
+
+![04_k6_load](https://raw.githubusercontent.com/milo1409/TYVS-Proyecto_Pruebas_carga_y_rendimiento/master/evidencias/04_k6_load.png)
+
+![05_k6_stress](https://raw.githubusercontent.com/milo1409/TYVS-Proyecto_Pruebas_carga_y_rendimiento/master/evidencias/05_k6_stress.png)
+
+![06_k6_spike](https://raw.githubusercontent.com/milo1409/TYVS-Proyecto_Pruebas_carga_y_rendimiento/master/evidencias/06_k6_spike.png)
+
+![07_k6_soak](https://raw.githubusercontent.com/milo1409/TYVS-Proyecto_Pruebas_carga_y_rendimiento/master/evidencias/07_k6_soak.png)
+
+![08_k6_regression](https://raw.githubusercontent.com/milo1409/TYVS-Proyecto_Pruebas_carga_y_rendimiento/master/evidencias/08_k6_regression.png)
+
+![09_resultados_perf_results_p99](https://raw.githubusercontent.com/milo1409/TYVS-Proyecto_Pruebas_carga_y_rendimiento/master/evidencias/09_resultados_perf_results_p99.png)
+
+![09_resultados_perf_results](https://raw.githubusercontent.com/milo1409/TYVS-Proyecto_Pruebas_carga_y_rendimiento/master/evidencias/09_resultados_perf_results.png)
