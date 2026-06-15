@@ -2,163 +2,154 @@
 
 ## Objetivo
 
-Esta sección presenta los posibles cuellos de botella identificados a partir del análisis de las métricas obtenidas durante las pruebas de carga y rendimiento.
+Esta sección presenta los posibles cuellos de botella identificados a partir del análisis de los resultados obtenidos durante las pruebas de carga y rendimiento.
 
 El análisis considera:
 
 * Latencia promedio.
 * Percentil 95.
+* Percentil 99.
 * Throughput.
-* Tasa de errores HTTP.
+* Error HTTP.
 * Checks funcionales.
 * Métrica personalizada `register_failed`.
 
-## Hallazgos principales
+## Hallazgo principal
 
-Los resultados evidencian que el endpoint `/register` mantuvo disponibilidad técnica durante todos los escenarios, ya que la tasa de errores HTTP fue 0 %. Sin embargo, en escenarios de alta concurrencia se observaron fallos funcionales asociados a respuestas diferentes de `VALID`.
+El sistema mantuvo disponibilidad técnica durante todos los escenarios, ya que la tasa de errores HTTP fue menor al 1 %. Además, los percentiles p95 y p99 estuvieron por debajo de los SLO definidos.
 
-Esto permite distinguir dos niveles de comportamiento:
+Sin embargo, el escenario Stress presentó degradación funcional. Aunque el endpoint respondió en tiempos aceptables, la métrica `register_failed` alcanzó 29,38 %, lo cual indica que una parte importante de las respuestas no cumplió la validación funcional esperada.
 
-| Nivel                  | Resultado observado                                                     |
-| ---------------------- | ----------------------------------------------------------------------- |
-| Disponibilidad técnica | El endpoint respondió HTTP 200 en todos los escenarios                  |
-| Correctitud funcional  | Algunas respuestas no cumplieron la validación esperada bajo carga alta |
-
-## Cuello de botella 1 – Manejo de datos únicos bajo concurrencia
+## Cuello de botella 1 – Correctitud funcional bajo alta concurrencia
 
 ### Evidencia
 
-En los escenarios Stress, Spike y Soak aumentó la métrica `register_failed`.
-
-| Escenario | Register failed |
-| --------- | --------------: |
-| Soak      |          1,51 % |
-| Stress    |         28,28 % |
-| Spike     |         76,39 % |
+| Escenario  |   Checks | Register failed |
+| ---------- | -------: | --------------: |
+| Baseline   |    100 % |             0 % |
+| Load       | 99,998 % |        0,0019 % |
+| Stress     |  85,31 % |         29,38 % |
+| Spike      |    100 % |             0 % |
+| Soak       |    100 % |             0 % |
+| Regression | 99,996 % |        0,0041 % |
 
 ### Interpretación
 
-El sistema respondió HTTP 200, pero muchas respuestas no fueron `VALID`. Esto sugiere que, bajo concurrencia, se están generando o reutilizando identificadores que el sistema interpreta como duplicados.
+El escenario Stress fue el único que presentó una degradación funcional significativa. Esto significa que el endpoint respondió, pero no siempre entregó la respuesta esperada por el script de prueba.
 
 Este comportamiento puede estar relacionado con:
 
-* Datos de prueba reutilizados.
-* Colisiones en la generación de IDs.
-* Persistencia de registros entre ejecuciones.
-* Falta de aislamiento de datos entre escenarios.
-* Restricciones de unicidad en la base H2.
+* Colisiones en datos de prueba bajo alta concurrencia.
+* Reutilización de identificadores.
+* Condiciones de carrera en la validación de registros.
+* Persistencia de datos entre ejecuciones.
+* Falta de aislamiento de datos por escenario.
+* Lógica de negocio sensible a duplicados.
 
 ### Impacto
 
-La prueba deja de representar únicamente registros exitosos. Aunque el sistema responde, la operación evaluada no siempre cumple la expectativa funcional.
+El sistema puede parecer disponible desde el punto de vista HTTP, pero no necesariamente correcto desde el punto de vista funcional. Esto afecta la confiabilidad de la operación `/register` cuando se somete a una carga elevada.
 
-### Mejora propuesta
+### Propuesta de mejora
 
-* Generar IDs únicos por escenario, usuario virtual e iteración.
-* Usar una variable `RUN_ID` distinta por ejecución.
-* Reiniciar la base en memoria antes de escenarios críticos.
+* Generar identificadores únicos desde el backend o mediante una estrategia más robusta en k6.
 * Separar datasets por escenario.
-* Registrar en logs el ID enviado cuando la respuesta sea diferente de `VALID`.
+* Reiniciar o aislar la base de datos antes de escenarios críticos.
+* Registrar en logs los IDs que producen respuestas diferentes de `VALID`.
+* Implementar manejo explícito de duplicados con códigos HTTP diferenciados.
 
-## Cuello de botella 2 – Degradación de latencia bajo alta concurrencia
+## Cuello de botella 2 – Aumento de latencia bajo Stress Test
 
 ### Evidencia
 
-El escenario Stress presentó la mayor latencia promedio y el mayor p95.
-
-| Escenario | Latencia promedio |       p95 |
-| --------- | ----------------: | --------: |
-| Baseline  |           1,70 ms |   2,53 ms |
-| Load      |          42,18 ms |  52,79 ms |
-| Stress    |         115,59 ms | 167,60 ms |
+| Escenario | Latencia promedio |       p95 |       p99 |
+| --------- | ----------------: | --------: | --------: |
+| Baseline  |           1,62 ms |   2,20 ms |   2,90 ms |
+| Load      |          89,17 ms | 246,86 ms | 270,78 ms |
+| Stress    |         179,16 ms | 265,80 ms | 288,57 ms |
 
 ### Interpretación
 
-Aunque el p95 de Stress se mantuvo por debajo del SLO de 300 ms, el incremento respecto a Baseline y Load indica una degradación progresiva del tiempo de respuesta.
+El escenario Stress presentó la mayor latencia promedio. Aunque el p95 y el p99 cumplen los SLO, el incremento frente a Baseline y Load evidencia una degradación progresiva bajo carga alta.
 
-Esto puede deberse a:
+Esto puede estar relacionado con:
 
 * Mayor presión sobre el servidor embebido Tomcat.
 * Mayor concurrencia sobre la lógica de registro.
-* Mayor número de operaciones sobre la base H2.
-* Saturación parcial de CPU, memoria o threads durante la prueba.
+* Operaciones más frecuentes sobre la base H2.
+* Saturación parcial de CPU, memoria o threads.
+* Mayor costo de validación de duplicados.
 
 ### Impacto
 
-El sistema aún cumple el SLO de latencia, pero muestra una tendencia de degradación que podría agravarse con mayor carga o en un ambiente con recursos limitados.
+La latencia aún se encuentra dentro de los límites aceptados, pero la tendencia muestra que el sistema podría degradarse si la carga continúa aumentando o si se ejecuta en un ambiente con menos recursos.
 
-### Mejora propuesta
+### Propuesta de mejora
 
-* Monitorear CPU, memoria, threads y garbage collection durante Stress Test.
-* Revisar configuración del servidor embebido.
-* Evaluar límites de conexión.
+* Monitorear CPU, memoria, threads y garbage collection durante el Stress Test.
+* Revisar la configuración de Tomcat embebido.
+* Evaluar límites de concurrencia.
 * Optimizar la lógica de validación de duplicados.
-* Comparar resultados en ambiente local frente a un ambiente controlado más cercano a producción.
+* Comparar los resultados locales con un ambiente controlado más cercano a producción.
 
-## Cuello de botella 3 – Comportamiento ante picos repentinos de carga
-
-### Evidencia
-
-El escenario Spike presentó el peor comportamiento funcional:
-
-| Métrica         |          Valor |
-| --------------- | -------------: |
-| Checks          |        61,80 % |
-| Register failed |        76,39 % |
-| Error HTTP      |            0 % |
-| Throughput      | 4.023,56 req/s |
-
-### Interpretación
-
-El endpoint no cayó técnicamente, pero el resultado funcional se degradó de forma importante. Esto indica que el sistema puede aceptar y responder solicitudes, pero no garantiza que todas las operaciones resulten exitosas desde el punto de vista de negocio.
-
-Este comportamiento es relevante porque los picos de carga suelen ocurrir en situaciones reales, por ejemplo, cuando muchos usuarios intentan registrar información al mismo tiempo.
-
-### Impacto
-
-El usuario podría recibir respuestas no esperadas, como registros duplicados, a pesar de que el servicio se mantenga disponible.
-
-### Mejora propuesta
-
-* Implementar control más robusto de concurrencia.
-* Usar generación de identificadores única desde el backend.
-* Validar idempotencia de la operación de registro.
-* Implementar manejo explícito de duplicados con códigos HTTP diferenciados.
-* Evaluar mecanismos de cola o limitación de tasa si el sistema recibe picos bruscos.
-
-## Cuello de botella 4 – Falta de observabilidad de infraestructura
+## Cuello de botella 3 – Falta de observabilidad de infraestructura
 
 ### Evidencia
 
-Los resultados de k6 muestran métricas de aplicación, pero no incluyen métricas de infraestructura como:
+Los resultados de k6 entregan métricas del cliente de carga y del comportamiento HTTP, pero no incluyen métricas internas del servidor.
+
+No se cuenta con información directa de:
 
 * CPU.
 * Memoria.
-* Uso de disco.
 * Threads activos.
 * Garbage collection.
-* Uso de conexiones.
-* Métricas internas de H2.
+* Conexiones.
+* Uso interno de H2.
+* Logs detallados por solicitud.
 
 ### Interpretación
 
-Sin métricas de infraestructura no es posible confirmar con precisión si la degradación se debe a CPU, memoria, base de datos, threads o lógica de negocio.
+Sin métricas de infraestructura no es posible confirmar con precisión si la degradación observada en Stress se debe a CPU, memoria, base de datos, threads o lógica de negocio.
 
 ### Impacto
 
-El diagnóstico queda limitado a una inferencia basada en métricas externas del cliente de carga.
+El diagnóstico queda limitado a una inferencia basada en métricas externas. Esto reduce la capacidad de identificar la causa raíz del comportamiento observado.
 
-### Mejora propuesta
+### Propuesta de mejora
 
-* Monitorear CPU y memoria durante la ejecución.
-* Registrar logs del backend durante escenarios Stress y Spike.
-* Integrar métricas con herramientas como VisualVM, JConsole, Micrometer o Actuator.
-* Correlacionar timestamps de k6 con logs del servicio Spring Boot.
+* Activar Spring Boot Actuator.
+* Monitorear CPU y memoria durante los escenarios.
+* Usar VisualVM o JConsole durante Stress Test.
+* Agregar logs para respuestas diferentes de `VALID`.
+* Correlacionar tiempos de k6 con logs del backend.
+* Medir uso de threads del servidor durante escenarios de alta carga.
+
+## Cuello de botella 4 – Dependencia de H2 para pruebas locales
+
+### Evidencia
+
+El sistema fue probado localmente usando base de datos H2. Aunque H2 permite ejecutar pruebas de forma rápida, no representa completamente el comportamiento de una base de datos productiva.
+
+### Interpretación
+
+H2 puede responder de forma muy rápida en memoria, pero también puede comportarse distinto frente a concurrencia alta, bloqueos, índices o validaciones de unicidad.
+
+### Impacto
+
+Los resultados son válidos para el ambiente académico local, pero no deben generalizarse directamente a un ambiente productivo sin pruebas adicionales.
+
+### Propuesta de mejora
+
+* Ejecutar pruebas futuras usando una base de datos más cercana al ambiente real.
+* Comparar resultados H2 contra PostgreSQL, MySQL u otra base transaccional.
+* Revisar índices y restricciones de unicidad.
+* Medir tiempos de escritura y lectura bajo concurrencia.
 
 ## Conclusión
 
-El principal cuello de botella identificado no corresponde a indisponibilidad del endpoint, ya que la tasa de error HTTP fue 0 % en todos los escenarios.
+El sistema presenta buen comportamiento general en la mayoría de escenarios. Los SLO de latencia y error HTTP se cumplen en todas las pruebas.
 
-El mayor riesgo se encuentra en la correctitud funcional bajo alta concurrencia. Los escenarios Stress, Spike y Soak evidenciaron respuestas funcionales no esperadas, principalmente asociadas a duplicidad o validaciones fallidas.
+El principal cuello de botella identificado se encuentra en el escenario Stress, donde se observa degradación funcional mediante la métrica `register_failed`. Esto indica que el sistema debe fortalecer el manejo de datos únicos, concurrencia y validación funcional bajo cargas elevadas.
 
-Adicionalmente, se observó una degradación progresiva de latencia en escenarios de mayor carga, especialmente en Stress. Aunque los tiempos permanecieron dentro de los SLO definidos, la tendencia debe ser monitoreada en futuras ejecuciones.
+También se recomienda mejorar la observabilidad del backend para correlacionar los resultados de k6 con métricas reales de infraestructura.
